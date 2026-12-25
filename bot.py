@@ -1,14 +1,12 @@
 import os
 import logging
 
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import (
     Application,
     CommandHandler,
-    MessageHandler,
     CallbackQueryHandler,
     ContextTypes,
-    filters,
 )
 
 logging.basicConfig(
@@ -17,10 +15,19 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-MAIN_MENU = ReplyKeyboardMarkup(
-    [["🏀 Basketball History"], ["ℹ️ About"]],
-    resize_keyboard=True,
-)
+
+def main_menu_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🏀 Basketball History", callback_data="history_menu")],
+        [InlineKeyboardButton("ℹ️ About", callback_data="about")],
+    ])
+
+
+def about_keyboard():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("⬅️ Main Menu", callback_data="main")]
+    ])
+
 
 HISTORY = {
     "origins": (
@@ -89,14 +96,26 @@ def history_keyboard():
     return InlineKeyboardMarkup(rows)
 
 
+WELCOME_TEXT = (
+    "Welcome to Basketball History! 🏀\n\n"
+    "Explore the origins of basketball, important milestones, the NBA, "
+    "women's basketball and legendary players.\n\n"
+    "Choose an option below to get started."
+)
+
+ABOUT_TEXT = (
+    "ℹ️ ABOUT\n\n"
+    "Basketball History is a simple educational bot for discovering "
+    "the history of basketball, its milestones and influential figures.\n\n"
+    "The bot uses built-in information and does not require external APIs."
+)
+
+
 async def start(update, context: ContextTypes.DEFAULT_TYPE):
-    welcome = (
-        "Welcome to Basketball History! 🏀\n\n"
-        "Explore the origins of basketball, important milestones, the NBA, "
-        "women's basketball and legendary players.\n\n"
-        "Choose an option below to get started."
+    await update.message.reply_text(
+        WELCOME_TEXT,
+        reply_markup=main_menu_keyboard(),
     )
-    await update.message.reply_text(welcome, reply_markup=MAIN_MENU)
 
 
 async def show_history(update, context: ContextTypes.DEFAULT_TYPE):
@@ -108,10 +127,8 @@ async def show_history(update, context: ContextTypes.DEFAULT_TYPE):
 
 async def about(update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text(
-        "ℹ️ ABOUT\n\n"
-        "Basketball History is a simple educational bot for discovering "
-        "the history of basketball, its milestones and influential figures.\n\n"
-        "The bot uses built-in information and does not require external APIs."
+        ABOUT_TEXT,
+        reply_markup=about_keyboard(),
     )
 
 
@@ -121,19 +138,33 @@ async def button_handler(update, context: ContextTypes.DEFAULT_TYPE):
 
     if query.data == "main":
         await query.edit_message_text(
-            "🏀 Basketball History\n\nUse the menu below to explore the game."
+            WELCOME_TEXT,
+            reply_markup=main_menu_keyboard(),
         )
-        await query.message.reply_text("Main menu:", reply_markup=MAIN_MENU)
+        return
+
+    if query.data == "about":
+        await query.edit_message_text(
+            ABOUT_TEXT,
+            reply_markup=about_keyboard(),
+        )
+        return
+
+    if query.data == "history_menu":
+        await query.edit_message_text(
+            "🏀 BASKETBALL HISTORY\n\nChoose a topic to explore:",
+            reply_markup=history_keyboard(),
+        )
         return
 
     if query.data.startswith("history:"):
         key = query.data.split(":", 1)[1]
         text = HISTORY.get(key)
         if text:
-            keyboard = InlineKeyboardMarkup(
-                [[InlineKeyboardButton("⬅️ All History Topics", callback_data="topics")],
-                 [InlineKeyboardButton("🏠 Main Menu", callback_data="main")]]
-            )
+            keyboard = InlineKeyboardMarkup([
+                [InlineKeyboardButton("⬅️ All History Topics", callback_data="topics")],
+                [InlineKeyboardButton("🏠 Main Menu", callback_data="main")],
+            ])
             await query.edit_message_text(text, reply_markup=keyboard)
         return
 
@@ -161,8 +192,6 @@ def main():
     app.add_handler(CommandHandler("history", history_command))
     app.add_handler(CommandHandler("about", about))
     app.add_handler(CallbackQueryHandler(button_handler))
-    app.add_handler(MessageHandler(filters.Regex("^🏀 Basketball History$"), show_history))
-    app.add_handler(MessageHandler(filters.Regex("^ℹ️ About$"), about))
 
     logger.info("Basketball History bot is starting...")
     app.run_polling()
