@@ -11,6 +11,10 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 ACCOUNT_URL = "https://t.me/CS1BETgame?start=telegram"
+IMAGE_URL = (
+    "https://raw.githubusercontent.com/johnwck2009-ui/1bettt/main/"
+    "4c0b0f5d-2a38-4167-9c0a-1e5b02085f81.jpeg"
+)
 
 WELCOME_TEXT = (
     "🔔បើកអាខោនឥឡូវនេះ ថែមជូន100% ភ្លាមៗ!\n\n"
@@ -25,8 +29,9 @@ def welcome_keyboard():
 
 
 async def start(update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text(
-        WELCOME_TEXT,
+    await update.message.reply_photo(
+        photo=IMAGE_URL,
+        caption=WELCOME_TEXT,
         reply_markup=welcome_keyboard(),
     )
 
