@@ -10,9 +10,12 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
-WELCOME_TEXT = "🔔បើកអាខោនឥឡូវនេះ ថែមជូន100% ភ្លាមៗ!"
-
 ACCOUNT_URL = "https://t.me/CS1BETgame?start=telegram"
+
+WELCOME_TEXT = (
+    "🔔បើកអាខោនឥឡូវនេះ ថែមជូន100% ភ្លាមៗ!\n\n"
+    f"🔗បង្កើតអាខោន: {ACCOUNT_URL}"
+)
 
 
 def welcome_keyboard():
